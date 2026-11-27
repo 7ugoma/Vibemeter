@@ -6,13 +6,10 @@ import hashlib
 import json
 import math
 import random
-import re
 import urllib.request
-from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
 
-ROOT = Path(__file__).parent
 TODAY = dt.date.today().isoformat()
 app = Flask(__name__)
 
@@ -23,26 +20,27 @@ def get_json(url: str, timeout: float = 6):
         return json.loads(response.read().decode())
 
 
-def parse_parameters():
-    groups, current = {}, None
-    for line in (ROOT / "parameters.txt").read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if line.lower().startswith("матрица"):
-            current = int(re.search(r"\d+", line).group())
-            groups[current] = []
-        elif current and re.match(r"\d+\.", line):
-            groups[current].append(re.sub(r"^\d+\.\s*", "", line))
-    return groups
-
-
-PARAMS = parse_parameters()
-MATRIX3_NAMES = [
-    "Индекс газированной ностальгии", "Коэффициент фастфудной доступности",
-    "Константа золотого сечения вайба", "Экспонента естественного равновесия",
-    "Случайный квант недельной удачи", "Частота энтомологического энтузиазма",
-    "Калиевый резерв фруктовой устойчивости", "Микромасса коллективной организованности",
-    "Приматический индекс смекалки",
-]
+# Описания параметров хранятся в программе, поэтому для запуска приложения
+# не требуется отдельный файл parameters.txt.
+PARAMS = {
+    1: [
+        "температура", "влажность", "скорость ветра", "атм давление",
+        "осадки", "уф индекс", "магнитная активность", "облачность",
+        "индекс пробок средний",
+    ],
+    2: [
+        "курс рубля", "курс доллара", "индекс мосбиржи", "ключевая ставка",
+        "цена за баррель нефти", "цена золота", "цена биткоина/1000",
+        "объем торгов", "недельная инфляция росстатата",
+    ],
+    3: [
+        "Индекс газированной ностальгии", "Коэффициент фастфудной доступности",
+        "Константа золотого сечения вайба", "Экспонента естественного равновесия",
+        "Случайный квант недельной удачи", "Частота энтомологического энтузиазма",
+        "Калиевый резерв фруктовой устойчивости", "Микромасса коллективной организованности",
+        "Приматический индекс смекалки",
+    ],
+}
 
 
 def load_m1():
@@ -108,7 +106,7 @@ def calculate(a, b, c):
             "matrices": [
                 {"number": 1, "names": PARAMS[1], "values": m1, "source": source1},
                 {"number": 2, "names": PARAMS[2], "values": m2, "source": source2},
-                {"number": 3, "names": MATRIX3_NAMES, "values": m3, "source": "детерминировано для текущей даты"},
+                {"number": 3, "names": PARAMS[3], "values": m3, "source": "детерминировано для текущей даты"},
             ], "coefficients": {"A": a, "B": b, "C": c}}
 
 
